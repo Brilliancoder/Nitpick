@@ -89,3 +89,5 @@ npm run build   # bundles to dist/, which must be committed for the Action to ru
 ## License
 
 MIT
+=======
+Free, open-source AI code reviewer that catches real bugs and security leaks—with zero nitpicks.
