@@ -104,6 +104,8 @@ npx nitpick-cli                 # review uncommitted changes
 npx nitpick-cli --base main     # review this branch against main
 ```
 
+Alternative: `npm install -g nitpick-cl` for a global install: after command is just `nitpick`
+
 Optional: `AI_BASE_URL` and `NITPICK_MODEL` for a different provider, or `--model <name>`.
 
 The CLI exits 1 when it finds an issue, 2 when it cannot complete a review, and 0 when the diff is clean, so it drops into a pre-push hook.
