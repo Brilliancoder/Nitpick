@@ -38467,10 +38467,24 @@ Respond with JSON only, in this exact shape:
    "title": "short title", "explanation": "why it is a problem",
    "suggestion": "how to fix it (optional)"}
 ]}`;
+function extractJson(raw) {
+    let text = raw.trim();
+    // Strip a fenced block wherever it sits, not only at the very start: models
+    // often put a sentence before the fence.
+    const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenced)
+        text = fenced[1].trim();
+    const first = text.indexOf("{");
+    const last = text.lastIndexOf("}");
+    if (first >= 0 && last > first)
+        text = text.slice(first, last + 1);
+    return text.trim();
+}
 function parseResult(raw) {
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+    const cleaned = extractJson(raw);
+    const snippet = raw.trim().replace(/\s+/g, " ").slice(0, 200);
     const fallback = {
-        summary: "Nitpick could not parse the model's response.",
+        summary: `Nitpick could not parse the model's response. It began: ${snippet}`,
         findings: [],
     };
     let data;
@@ -38527,6 +38541,7 @@ async function reviewDiff(diff, baseURL, apiKey, model) {
             body: JSON.stringify({
                 model,
                 temperature: 0.1,
+                response_format: { type: "json_object" },
                 messages: [
                     { role: "system", content: SYSTEM_PROMPT },
                     { role: "user", content: userContent },
