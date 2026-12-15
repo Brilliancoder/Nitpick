@@ -6,7 +6,7 @@ branding:
   color: yellow
 inputs:
   github-token:
-    description: Token used to read the PR and (if no app credentials) post the review. Also the default key for GitHub Models.
+    description: Token used to read the PR and post the review.
     default: ${{ github.token }}
   app-id:
     description: Optional GitHub App ID, so reviews post as Nitpick-Bot.
@@ -15,14 +15,14 @@ inputs:
     description: Optional GitHub App private key (PEM). Store as a secret.
     required: false
   ai-base-url:
-    description: OpenAI-compatible base URL.
-    default: https://models.github.ai/inference
+    description: OpenAI-compatible base URL of your AI provider.
+    default: https://generativelanguage.googleapis.com/v1beta/openai
   ai-api-key:
-    description: API key for the AI provider. Falls back to github-token.
-    required: false
+    description: API key for the AI provider. Required.
+    required: true
   model:
     description: Model name for the provider.
-    default: openai/gpt-4.1
+    default: gemini-2.5-flash
 runs:
   using: node20
   main: dist/index.js
