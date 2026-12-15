@@ -99,7 +99,7 @@ Set `model` to something the provider actually serves. If the model is missing, 
 ## CLI
 
 ```bash
-export GITHUB_TOKEN=<token with GitHub Models access>   # or AI_API_KEY + AI_BASE_URL
+export AI_API_KEY=<your provider key>        # GEMINI_API_KEY also works
 npx nitpick-cli                 # review uncommitted changes
 npx nitpick-cli --base main     # review this branch against main
 ```
