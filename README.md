@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: fiyinekisola/nitpick@v0.1.1
+      - uses: fiyinekisola/nitpick@v0.1.2
         with:
           ai-api-key: ${{ secrets.GEMINI_API_KEY }}
 ```
@@ -42,7 +42,7 @@ By default the review is posted with the workflow's `GITHUB_TOKEN`. Two conseque
 Both are solved by a GitHub App. Create one with **Pull requests: Read & write** and **Contents: Read-only**, install it on the repository, then add the App ID and private key as secrets:
 
 ```yaml
-      - uses: fiyinekisola/nitpick@v0.1.1
+      - uses: fiyinekisola/nitpick@v0.1.2
         with:
           app-id: ${{ secrets.NITPICK_APP_ID }}
           private-key: ${{ secrets.NITPICK_PRIVATE_KEY }}
