@@ -1,0 +1,50 @@
+Both files below, add them at these exact paths on main: .github/workflows/ci.yml and .github/workflows/cla.yml.
+
+```
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Typecheck, build, dist in sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Bundle
+        run: npm run build
+
+      # The action runs from dist/, so a source change without a rebuild ships
+      # stale code. This catches that before it reaches anyone.
+      - name: dist is up to date
+        run: |
+          if ! git diff --quiet -- dist; then
+            echo "dist/ does not match src/. Run npm run build and commit dist/."
+            git --no-pager diff --stat -- dist
+            exit 1
+          fi
