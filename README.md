@@ -67,8 +67,8 @@ Set `model` to a model that provider offers.
 
 ```bash
 export GITHUB_TOKEN=<token with GitHub Models access>   # or AI_API_KEY + AI_BASE_URL
-npx nitpick                 # review uncommitted changes
-npx nitpick --base main     # review this branch against main
+npx nitpick-cli                 # review uncommitted changes
+npx nitpick-cli --base main     # review this branch against main
 ```
 
 The CLI exits with code 1 if it finds any issue, so you can use it in a pre-push hook.
