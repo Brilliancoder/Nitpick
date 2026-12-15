@@ -1,6 +1,3 @@
-Both files below, add them at these exact paths on main: .github/workflows/ci.yml and .github/workflows/cla.yml.
-
-```
 name: CI
 
 on:
