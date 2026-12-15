@@ -1,4 +1,17 @@
+<p align="center">
+  <img src="docs/logo.jpg" alt="Nitpick" width="120">
+</p>
+
 # Nitpick
+
+<p align="center">
+  <a href="https://github.com/fiyinekisola/Nitpick/actions/workflows/ci.yml"><img src="https://github.com/fiyinekisola/Nitpick/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/nitpick-cli"><img src="https://img.shields.io/npm/v/nitpick-cli?color=blue" alt="npm version"></a>
+  <a href="https://github.com/marketplace/actions/nitpick-reviewer"><img src="https://img.shields.io/badge/Marketplace-Nitpick%20Reviewer-blueviolet" alt="GitHub Marketplace"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/fiyinekisola/Nitpick" alt="License"></a>
+  <a href="CONTRIBUTING.md#signing-the-cla"><img src="https://img.shields.io/badge/CLA-signed-success" alt="CLA"></a>
+</p>
+
 
 A free, open-source AI code reviewer for pull requests. It looks for real bugs and security problems and ignores style, so there are no nitpicks about naming or formatting.
 
@@ -19,6 +32,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   review:
@@ -85,7 +99,7 @@ Set `model` to something the provider actually serves. If the model is missing, 
 ## CLI
 
 ```bash
-export GITHUB_TOKEN=<token with GitHub Models access>   # or AI_API_KEY + AI_BASE_URL
+export AI_API_KEY=<your provider key>        # GEMINI_API_KEY also works
 npx nitpick-cli                 # review uncommitted changes
 npx nitpick-cli --base main     # review this branch against main
 ```
