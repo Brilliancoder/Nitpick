@@ -1,13 +1,12 @@
 import * as core from "@actions/core";
 import * as github from "@actions/github";
 import { createAppAuth } from "@octokit/auth-app";
-import OpenAI from "openai";
 import { execSync } from "node:child_process";
 
 const MAX_DIFF_CHARS = 60_000;
 const AI_TIMEOUT_MS = 120_000;
-const DEFAULT_BASE_URL = "https://models.github.ai/inference";
-const DEFAULT_MODEL = "openai/gpt-4.1";
+const DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
+const DEFAULT_MODEL = "gemini-2.5-flash";
 const COMMENT_MARKER = "<!-- nitpick-review -->";
 const APPROVAL_MARKER = "<!-- nitpick-approval -->";
 
@@ -97,7 +96,6 @@ async function reviewDiff(
   apiKey: string,
   model: string
 ): Promise<ReviewOutcome> {
-  const client = new OpenAI({ baseURL, apiKey, timeout: AI_TIMEOUT_MS, maxRetries: 1 });
   const truncated = diff.length > MAX_DIFF_CHARS;
   const body = truncated ? diff.slice(0, MAX_DIFF_CHARS) : diff;
   const userContent = [
@@ -110,33 +108,54 @@ async function reviewDiff(
     truncated ? "\n[This diff was truncated before the end.]" : "",
   ].join("\n");
 
-  const res = await client.chat.completions.create(
-    {
-      model,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: userContent },
-      ],
-    },
-    { timeout: AI_TIMEOUT_MS }
-  );
-
-  const content = res?.choices?.[0]?.message?.content;
-  if (typeof content !== "string" || !content.trim()) {
-    // Some responses carry an error body instead of choices, and the SDK only
-    // throws on non-2xx. Log what came back so the cause is visible in the job.
-    const detail =
-      (res as any)?.error?.message ??
-      `choices: ${Array.isArray(res?.choices) ? `empty (${res.choices.length})` : "missing"}`;
-    core.warning(`Nitpick got no completion from the model (${detail}).`);
-    return {
-      result: { summary: `Nitpick got no usable response from the model: ${detail}`, findings: [] },
-      parsed: false,
-      truncated,
-    };
+  const url = `${baseURL.replace(/\/+$/, "")}/chat/completions`;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: userContent },
+        ],
+      }),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    });
+  } catch (err) {
+    throw new Error(`Could not reach the model at ${url}: ${(err as Error).message}`);
   }
+
+  const raw = await res.text();
+  if (!res.ok) {
+    throw new Error(
+      `Model call failed with ${res.status} ${res.statusText} from ${url}. ` +
+        `Check the API key, the base URL, and that the model "${model}" exists. ` +
+        `Response: ${raw.slice(0, 300)}`
+    );
+  }
+
+  let payload: any;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    throw new Error(
+      `The model endpoint returned non-JSON (${res.headers.get("content-type") ?? "no content type"}) from ${url}. ` +
+        `That usually means the base URL is wrong or the service has been retired. Response: ${raw.slice(0, 200)}`
+    );
+  }
+
+  const content = payload?.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
+    throw new Error(`The model returned no choices from ${url}. Response: ${raw.slice(0, 300)}`);
+  }
+
   const { parsed, result } = parseResult(content);
   return { result, parsed, truncated };
 }
@@ -212,7 +231,7 @@ async function runAction() {
   const appId = core.getInput("app-id");
   const privateKey = core.getInput("private-key");
   const baseURL = core.getInput("ai-base-url") || DEFAULT_BASE_URL;
-  const apiKey = core.getInput("ai-api-key") || githubToken;
+  const apiKey = core.getInput("ai-api-key") || process.env.AI_API_KEY || "";
   const model = core.getInput("model") || DEFAULT_MODEL;
 
   const pr = github.context.payload.pull_request;
@@ -221,6 +240,13 @@ async function runAction() {
     return;
   }
   const { owner, repo } = github.context.repo;
+
+  if (!apiKey) {
+    core.setFailed(
+      "Nitpick needs an AI provider key. Set the ai-api-key input to a secret, for example GEMINI_API_KEY or GROQ_API_KEY, and point ai-base-url at that provider's OpenAI-compatible endpoint."
+    );
+    return;
+  }
 
   const postToken = await getToken(githubToken, appId, privateKey, owner, repo);
   const octokit = github.getOctokit(postToken);
@@ -359,7 +385,7 @@ Usage: npx nitpick [--base <ref>] [--model <name>]
   (no flags)     review all uncommitted changes (git diff HEAD)
   --base <ref>   review the current branch against <ref> (git diff <ref>...HEAD)
 
-Env: AI_BASE_URL, AI_API_KEY (or GITHUB_TOKEN for GitHub Models), NITPICK_MODEL
+Env: AI_BASE_URL, AI_API_KEY, NITPICK_MODEL
 Exits with code 1 if any issue is found.`);
     return Promise.resolve();
   }
@@ -379,10 +405,10 @@ Exits with code 1 if any issue is found.`);
   }
 
   const baseURL = process.env.AI_BASE_URL || DEFAULT_BASE_URL;
-  const apiKey = process.env.AI_API_KEY || process.env.GITHUB_TOKEN || "";
+  const apiKey = process.env.AI_API_KEY || "";
   const model = opt("--model") || process.env.NITPICK_MODEL || DEFAULT_MODEL;
   if (!apiKey) {
-    console.error("Set AI_API_KEY (or GITHUB_TOKEN for GitHub Models).");
+    console.error("Set AI_API_KEY to your provider key (Gemini, Groq, OpenRouter or a local Ollama).");
     process.exit(2);
   }
 
