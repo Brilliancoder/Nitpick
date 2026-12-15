@@ -38608,13 +38608,27 @@ function buildComment(outcome) {
         `**${result.findings.length} issue(s) found.**${noteBlock}\n\n${list}`);
 }
 // ---------- GitHub Action mode ----------
+function normalisePem(input) {
+    let pem = input.trim().replace(/^["']+|["']+$/g, "");
+    // A secret pasted as one line often carries literal backslash-n sequences.
+    if (pem.includes("\\n"))
+        pem = pem.replace(/\\n/g, "\n");
+    pem = pem.replace(/\r\n?/g, "\n").trim();
+    const hasHeader = /-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(pem);
+    const hasFooter = /-----END [A-Z ]*PRIVATE KEY-----/.test(pem);
+    if (!hasHeader || !hasFooter) {
+        throw new Error("The private-key input is not a PEM private key: the BEGIN and END lines are missing. " +
+            "Paste the whole .pem file you downloaded from the App settings, starting with " +
+            '"-----BEGIN RSA PRIVATE KEY-----" and ending with "-----END RSA PRIVATE KEY-----". ' +
+            "The App's client secret is a different value and will not work here.");
+    }
+    return `${pem}\n`;
+}
 async function getToken(token, appId, privateKey, owner, repo) {
     if (!appId || !privateKey)
         return token;
-    // Secrets pasted as a single line often carry literal \n sequences, which
-    // makes the PEM unreadable to the signer.
-    const pem = privateKey.includes("\\n") ? privateKey.replace(/\\n/g, "\n") : privateKey;
-    const auth = (0, auth_app_1.createAppAuth)({ appId, privateKey: pem.trim() });
+    const pem = normalisePem(privateKey);
+    const auth = (0, auth_app_1.createAppAuth)({ appId: String(appId).trim(), privateKey: pem });
     const appAuth = await auth({ type: "app" });
     const { data: installation } = await github
         .getOctokit(appAuth.token)
