@@ -123,7 +123,21 @@ async function reviewDiff(
     { timeout: AI_TIMEOUT_MS }
   );
 
-  const { parsed, result } = parseResult(res.choices[0]?.message?.content ?? "");
+  const content = res?.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
+    // Some responses carry an error body instead of choices, and the SDK only
+    // throws on non-2xx. Log what came back so the cause is visible in the job.
+    const detail =
+      (res as any)?.error?.message ??
+      `choices: ${Array.isArray(res?.choices) ? `empty (${res.choices.length})` : "missing"}`;
+    core.warning(`Nitpick got no completion from the model (${detail}).`);
+    return {
+      result: { summary: `Nitpick got no usable response from the model: ${detail}`, findings: [] },
+      parsed: false,
+      truncated,
+    };
+  }
+  const { parsed, result } = parseResult(content);
   return { result, parsed, truncated };
 }
 
