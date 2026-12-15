@@ -7,9 +7,9 @@
 - **Free AI Providers:** Defaults to GitHub Models (`https://azure.com` with `GITHUB_TOKEN`), also supports Gemini, Groq, OpenRouter, or local Ollama via `AI_BASE_URL` and `AI_API_KEY`.
 
 ## Completed Steps
-1. Created GitHub App (`Nitpick-Bot` / `Nitpick-AI`) with `Pull requests: Read & write` and `Contents: Read-only`.
+1. Created GitHub App (`Nitpick-Bot`) with `Pull requests: Read & write`, `Commits: Read and write` and `Contents: Read-only`.
 2. Generated App ID and `.pem` private key (keep private key out of git!).
-3. Created `nitpick` repository on GitHub (MIT License).
+3. Created `nitpick` repository on GitHub (MIT License), yet to do the README.md.
 
 ## Next Steps (When Opening a New Chat)
 Paste this prompt into a fresh chat on your personal laptop:
