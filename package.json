@@ -1,5 +1,5 @@
 {
-  "name": "nitpick",
+  "name": "nitpick-cli",
   "version": "0.1.1",
   "description": "Free, open-source AI code and PR reviewer. CLI + GitHub Action. Bugs and security only, no style nitpicks.",
   "license": "MIT",
@@ -29,5 +29,25 @@
     "@types/node": "^20.14.0",
     "@vercel/ncc": "^0.38.1",
     "typescript": "^5.4.5"
+  },
+  "author": "Fiyin Ekisola",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fiyinekisola/Nitpick.git"
+  },
+  "homepage": "https://github.com/fiyinekisola/Nitpick#readme",
+  "bugs": {
+    "url": "https://github.com/fiyinekisola/Nitpick/issues"
+  },
+  "keywords": [
+    "ai",
+    "code-review",
+    "pull-request",
+    "github-action",
+    "cli",
+    "static-analysis"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }
