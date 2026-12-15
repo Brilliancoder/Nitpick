@@ -1,0 +1,32 @@
+name: "CLA Assistant"
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, closed, synchronize]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  CLA:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "CLA Assistant"
+        uses: contributor-assistant/github-action@v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          path-to-signatures: 'signatures/cla.json'
+          # Points at this repository's CLA, not another project's.
+          path-to-document: 'https://github.com/fiyinekisola/nitpick/blob/main/CLA.md'
+          # Signatures are committed to their own branch so main stays clean.
+          # Create this branch once before the first PR.
+          branch: 'cla-signatures'
+          # Maintainer and bots never need to sign.
+          allowlist: 'fiyinekisola,dependabot[bot],github-actions[bot],renovate[bot]'
+          lock-pullrequest-aftermerge: true
