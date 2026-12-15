@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   review:
@@ -15,8 +14,6 @@ jobs:
       - uses: ./
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          app-id: ${{ secrets.NITPICK_APP_ID }}
+          private-key: ${{ secrets.NITPICK_PRIVATE_KEY }}
           ai-api-key: ${{ secrets.GEMINI_API_KEY }}
-          # Optional, but needed to review PRs from forks, where the default
-          # token is read-only:
-          # app-id: ${{ secrets.NITPICK_APP_ID }}
-          # private-key: ${{ secrets.NITPICK_PRIVATE_KEY }}
