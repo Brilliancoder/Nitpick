@@ -1,0 +1,21 @@
+name: Nitpick
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  models: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          # To post as Nitpick-Bot instead of github-actions[bot]:
+          # app-id: ${{ secrets.NITPICK_APP_ID }}
+          # private-key: ${{ secrets.NITPICK_PRIVATE_KEY }}
