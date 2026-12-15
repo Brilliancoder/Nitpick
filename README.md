@@ -104,7 +104,7 @@ npx nitpick-cli                 # review uncommitted changes
 npx nitpick-cli --base main     # review this branch against main
 ```
 
-Alternative: `npm install -g nitpick-cl` for a global install: after command is just `nitpick`
+Alternative: `npm install -g nitpick-cli` for a global install: after command is just `nitpick`
 
 Optional: `AI_BASE_URL` and `NITPICK_MODEL` for a different provider, or `--model <name>`.
 
