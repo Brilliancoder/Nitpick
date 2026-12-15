@@ -1,14 +1,22 @@
 {
   "name": "nitpick",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Free, open-source AI code and PR reviewer. CLI + GitHub Action. Bugs and security only, no style nitpicks.",
   "license": "MIT",
   "main": "dist/index.js",
-  "bin": { "nitpick": "bin/nitpick.js" },
-  "files": ["dist", "bin", "action.yml"],
-  "engines": { "node": ">=20" },
+  "bin": {
+    "nitpick": "bin/nitpick.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "action.yml"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "build": "ncc build src/index.ts -o dist --source-map",
+    "build": "ncc build src/index.ts -o dist",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
