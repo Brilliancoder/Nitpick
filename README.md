@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: fiyinekisola/nitpick@v0.1.2
+      - uses: nitpickcode/nitpick@v0.1.2
         with:
           ai-api-key: ${{ secrets.GEMINI_API_KEY }}
 ```
