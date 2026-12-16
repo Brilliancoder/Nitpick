@@ -33,11 +33,11 @@
   "author": "Fiyin Ekisola",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fiyinekisola/Nitpick.git"
+    "url": "git+https://github.com/NitpickCode/nitpick.git"
   },
-  "homepage": "https://github.com/fiyinekisola/Nitpick#readme",
+  "homepage": "https://github.com/NitpickCode/nitpick#readme",
   "bugs": {
-    "url": "https://github.com/fiyinekisola/Nitpick/issues"
+    "url": "https://github.com/NitpickCode/nitpick/issues"
   },
   "keywords": [
     "ai",
