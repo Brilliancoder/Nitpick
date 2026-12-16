@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.GitHubusercontent.com/NitpickCode/Nitpick/main/docs/social-preview.png" alt="Nitpick: free AI code review. Bugs and security only, no style nitpicks." width="720">
+  <img src="https://raw.githubusercontent.com/NitpickCode/Nitpick/main/docs/logo.jpg" alt="Nitpick" width="240">
 </p>
 
 # Nitpick
