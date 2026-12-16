@@ -8,7 +8,7 @@
   <a href="https://GitHub.com/NitpickCode/Nitpick/actions/workflows/ci.yml"><img src="https://GitHub.com/NitpickCode/Nitpick/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://www.npmjs.com/package/nitpick-cli"><img src="https://img.shields.io/npm/v/nitpick-cli?color=blue" alt="npm version"></a>
   <a href="https://GitHub.com/marketplace/actions/nitpick-reviewer"><img src="https://img.shields.io/badge/Marketplace-Nitpick%20Reviewer-blueviolet" alt="GitHub Marketplace"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/GitHub/license/NitpickCode/Nitpick" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/NitpickCode/Nitpick" alt="License"></a>
   <a href="CONTRIBUTING.md#signing-the-cla"><img src="https://img.shields.io/badge/CLA-required-success" alt="CLA"></a>
 </p>
 
