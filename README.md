@@ -38,8 +38,7 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: nitpickcode/nitpick@v0.1.2
+      - uses: NitpickCode/Nitpick@v1
         with:
           ai-api-key: ${{ secrets.GEMINI_API_KEY }}
 ```
